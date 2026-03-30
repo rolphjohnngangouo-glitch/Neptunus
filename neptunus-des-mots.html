@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neptunus des Mots — écrire sans limites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neptune-deep: #050a12;
+    --neptune-blue: #1a6fa8;
+    --neptune-glow: #3eb8f0;
+    --neptune-pale: #a8d8f0;
+    --neptune-white: #f0f4f8;
+    --neptune-mist: rgba(62, 184, 240, 0.12);
+    --text-body: #c8d8e8;
+    --text-muted: #6a8fa8;
+    --gold-accent: #c8a96e;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--neptune-deep);
+    color: var(--text-body);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--neptune-glow);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid rgba(62, 184, 240, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.25s ease;
+  }
+
+  /* Stars background */
+  .starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) infinite var(--delay, 0s) ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--min-op, 0.1); }
+    50% { opacity: var(--max-op, 0.8); }
+  }
+
+  /* Neptune orb */
+  .neptune-orb {
+    position: fixed;
+    top: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 35% 35%, #5ad3f8, #1a6fa8 40%, #0a3560 70%, #050f1e);
+    box-shadow:
+      0 0 80px 30px rgba(26, 111, 168, 0.4),
+      0 0 160px 60px rgba(26, 111, 168, 0.15),
+      0 0 300px 100px rgba(10, 53, 96, 0.08);
+    z-index: 1;
+    animation: floatOrb 8s ease-in-out infinite;
+  }
+  .neptune-orb::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: conic-gradient(transparent 60%, rgba(62, 184, 240, 0.15) 70%, transparent 80%);
+    animation: rotateRing 12s linear infinite;
+  }
+  @keyframes floatOrb {
+    0%, 100% { transform: translateX(-50%) translateY(0px); }
+    50% { transform: translateX(-50%) translateY(-12px); }
+  }
+  @keyframes rotateRing { to { transform: rotate(360deg); } }
+
+  /* Horizon line */
+  .horizon {
+    position: fixed;
+    top: 190px;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(62, 184, 240, 0.3) 30%, rgba(62, 184, 240, 0.6) 50%, rgba(62, 184, 240, 0.3) 70%, transparent);
+    z-index: 2;
+  }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    color: var(--neptune-pale);
+    text-decoration: none;
+    opacity: 0.8;
+  }
+  .nav-links {
+    display: flex;
+    gap: 48px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--neptune-glow);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--neptune-pale); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding-top: 160px;
+    text-align: center;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--neptune-white);
+    line-height: 1.1;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 0.3s;
+  }
+  .hero-title span {
+    color: var(--neptune-glow);
+    text-shadow: 0 0 40px rgba(62, 184, 240, 0.6);
+  }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    color: var(--text-muted);
+    letter-spacing: 0.3em;
+    margin-top: 20px;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 0.6s;
+  }
+  .hero-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--neptune-glow), transparent);
+    margin: 36px auto;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 0.8s;
+  }
+  .hero-intro {
+    max-width: 560px;
+    font-size: 1.02rem;
+    line-height: 1.9;
+    color: var(--text-body);
+    font-weight: 300;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 1s;
+  }
+  .hero-cta {
+    margin-top: 48px;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 1.2s;
+  }
+  .btn-primary {
+    display: inline-block;
+    padding: 14px 44px;
+    border: 1px solid rgba(62, 184, 240, 0.4);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--neptune-pale);
+    text-decoration: none;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    background: rgba(62, 184, 240, 0.04);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(62, 184, 240, 0.08);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+  .btn-primary:hover { border-color: var(--neptune-glow); color: white; }
+  .btn-primary:hover::before { transform: translateX(0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 1s forwards;
+    opacity: 0;
+    animation-delay: 1.8s;
+  }
+  .scroll-hint span {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--neptune-glow), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    50% { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; }
+  }
+
+  /* SECTIONS GENERAL */
+  section {
+    position: relative;
+    z-index: 10;
+  }
+
+  .section-label {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 0.68rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--neptune-glow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--neptune-glow);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    color: var(--neptune-white);
+    line-height: 1.2;
+    margin-top: 16px;
+  }
+
+  /* FEATURED ARTICLE */
+  .featured {
+    padding: 120px 60px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+  .featured-image {
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+  }
+  .featured-image-inner {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #0a2840 0%, #0e3d6e 40%, #1a6fa8 70%, #3eb8f0 100%);
+    position: relative;
+  }
+  .featured-image-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 30%, rgba(62, 184, 240, 0.3), transparent 60%);
+  }
+  .featured-image-inner .planet-mini {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 35% 35%, #5ad3f8, #1a6fa8 50%, #062040);
+    top: 30%;
+    right: 20%;
+    box-shadow: 0 0 40px rgba(62, 184, 240, 0.5);
+  }
+  .featured-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(62, 184, 240, 0.2);
+  }
+  .featured-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--neptune-glow);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+  }
+  .featured-article-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 300;
+    color: var(--neptune-white);
+    line-height: 1.25;
+    margin: 16px 0;
+  }
+  .featured-article-title em {
+    color: var(--neptune-glow);
+    font-style: italic;
+  }
+  .featured-excerpt {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--text-body);
+    margin-bottom: 32px;
+  }
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+  .article-meta span { display: flex; align-items: center; gap: 6px; }
+  .read-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--neptune-pale);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    margin-top: 28px;
+    transition: gap 0.3s ease, color 0.3s ease;
+  }
+  .read-link::after { content: '→'; }
+  .read-link:hover { gap: 20px; color: var(--neptune-glow); }
+
+  /* BLOG POSTS GRID */
+  .posts-section {
+    padding: 80px 60px 120px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .posts-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+  }
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .post-card {
+    position: relative;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(62, 184, 240, 0.08);
+    padding: 40px 36px;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .post-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(to right, var(--neptune-blue), var(--neptune-glow));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .post-card:hover { background: rgba(62, 184, 240, 0.04); transform: translateY(-4px); }
+  .post-card:hover::before { transform: scaleX(1); }
+
+  .post-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(62, 184, 240, 0.08);
+    line-height: 1;
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    transition: color 0.4s ease;
+  }
+  .post-card:hover .post-number { color: rgba(62, 184, 240, 0.15); }
+
+  .post-category {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--neptune-glow);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    margin-bottom: 16px;
+  }
+  .post-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    font-weight: 300;
+    color: var(--neptune-white);
+    line-height: 1.35;
+    margin-bottom: 16px;
+  }
+  .post-excerpt {
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+  .post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    border-top: 1px solid rgba(62, 184, 240, 0.08);
+    padding-top: 20px;
+  }
+  .post-footer .minutes { color: var(--neptune-glow); }
+
+  /* QUOTE INTERLUDE */
+  .quote-section {
+    padding: 120px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(26, 111, 168, 0.08), transparent 70%);
+    pointer-events: none;
+  }
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem;
+    color: rgba(62, 184, 240, 0.12);
+    line-height: 0.5;
+    display: block;
+    margin-bottom: 40px;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 300;
+    color: var(--neptune-white);
+    max-width: 780px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .quote-author {
+    margin-top: 32px;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* CATEGORIES */
+  .categories-section {
+    padding: 80px 60px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-top: 50px;
+  }
+  .category-card {
+    padding: 40px 28px;
+    border: 1px solid rgba(62, 184, 240, 0.1);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+  .category-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--c1, rgba(62,184,240,0.06)), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .category-card:hover { border-color: rgba(62, 184, 240, 0.3); }
+  .category-card:hover::before { opacity: 1; }
+  .category-icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .category-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 300;
+    color: var(--neptune-white);
+    margin-bottom: 8px;
+  }
+  .category-count {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+
+  /* NEWSLETTER */
+  .newsletter-section {
+    padding: 120px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .newsletter-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .newsletter-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent, rgba(26, 111, 168, 0.06), transparent);
+  }
+  .newsletter-section::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(62, 184, 240, 0.3), transparent);
+  }
+  .newsletter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--neptune-white);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .newsletter-sub {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .newsletter-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(62, 184, 240, 0.2);
+    border-right: none;
+    padding: 14px 20px;
+    color: var(--neptune-white);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+  .newsletter-input::placeholder { color: var(--text-muted); }
+  .newsletter-input:focus { border-color: var(--neptune-glow); }
+  .newsletter-btn {
+    background: rgba(62, 184, 240, 0.15);
+    border: 1px solid rgba(62, 184, 240, 0.4);
+    padding: 14px 28px;
+    color: var(--neptune-pale);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s ease;
+  }
+  .newsletter-btn:hover {
+    background: rgba(62, 184, 240, 0.25);
+    color: white;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 60px;
+    border-top: 1px solid rgba(62, 184, 240, 0.1);
+    position: relative;
+    z-index: 10;
+  }
+  .footer-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(62, 184, 240, 0.06);
+  }
+  .footer-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.2em;
+    color: var(--neptune-white);
+    margin-bottom: 16px;
+  }
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 24px;
+  }
+  .footer-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    max-width: 340px;
+  }
+  .footer-col-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--neptune-glow);
+    margin-bottom: 20px;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.3s ease;
+  }
+  .footer-links a:hover { color: var(--neptune-pale); }
+  .footer-bottom {
+    max-width: 1300px;
+    margin: 24px auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  .footer-social {
+    display: flex;
+    gap: 20px;
+  }
+  .footer-social a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+  .footer-social a:hover { color: var(--neptune-glow); }
+
+  /* Floating particles */
+  .particles-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: rgba(62, 184, 240, 0.4);
+    border-radius: 50%;
+    animation: drift var(--dur2, 20s) linear infinite var(--delay2, 0s);
+  }
+  @keyframes drift {
+    from { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-100px) translateX(var(--drift-x, 40px)); opacity: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .featured-grid { grid-template-columns: 1fr; gap: 40px; }
+    .posts-grid { grid-template-columns: 1fr 1fr; }
+    .categories-grid { grid-template-columns: 1fr 1fr; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .featured, .posts-section, .categories-section { padding: 60px 24px; }
+    .posts-grid { grid-template-columns: 1fr; }
+    .newsletter-section { padding: 80px 24px; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-input, .newsletter-btn { border-right: 1px solid rgba(62,184,240,0.2); }
+    footer { padding: 40px 24px; }
+    .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Starfield -->
+<div class="starfield" id="starfield"></div>
+
+<!-- Floating particles -->
+<div class="particles-container" id="particles"></div>
+
+<!-- Neptune orb -->
+<div class="neptune-orb"></div>
+<div class="horizon"></div>
+
+<!-- NAVIGATION -->
+<nav>
+  <a href="#" class="nav-logo">N · D · M</a>
+  <ul class="nav-links">
+    <li><a href="#articles">Articles</a></li>
+    <li><a href="#univers">Univers</a></li>
+    <li><a href="#chroniques">Chroniques</a></li>
+    <li><a href="#a-propos">À propos</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1 class="hero-title">NEPTUNUS<br><span>DES MOTS</span></h1>
+  <p class="hero-subtitle">écri&#541;e sans limites</p>
+  <div class="hero-divider"></div>
+  <p class="hero-intro">
+    Au-delà de l'horizon, là où Neptune trace l'infini, les mots n'ont pas de frontières. 
+    Un espace littéraire pour explorer, rêver, et écrire sans limites.
+  </p>
+  <div class="hero-cta">
+    <a href="#articles" class="btn-primary">Explorer l'univers</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Défiler</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- FEATURED ARTICLE -->
+<section class="featured" id="articles">
+  <div class="section-label">À la une</div>
+  <div class="featured-grid">
+    <div class="featured-image">
+      <div class="featured-image-inner">
+        <div class="planet-mini"></div>
+      </div>
+    </div>
+    <div class="featured-content">
+      <p class="featured-tag">Poésie · Essai</p>
+      <h2 class="featured-article-title">L'infini comme horizon — <em>une méditation sur les limites qui libèrent</em></h2>
+      <p class="featured-excerpt">
+        Neptune, planète des profondeurs et des rêves, nous enseigne que la limite ultime 
+        n'est pas une prison mais une invitation. Écrire, c'est toucher cet infini du bout 
+        des doigts et décider de ne jamais s'arrêter...
+      </p>
+      <div class="article-meta">
+        <span>✦ 12 mars 2026</span>
+        <span>⋯ 8 min de lecture</span>
+      </div>
+      <a href="#" class="read-link">Lire l'article</a>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG POSTS GRID -->
+<section class="posts-section">
+  <div class="posts-header">
+    <div>
+      <div class="section-label">Derniers écrits</div>
+      <h2 class="section-title">Fragments<br>de l'univers</h2>
+    </div>
+    <a href="#" class="read-link" style="margin-top:0">Tous les articles</a>
+  </div>
+  <div class="posts-grid">
+
+    <article class="post-card">
+      <div class="post-number">01</div>
+      <p class="post-category">Chronique</p>
+      <h3 class="post-title">Les mots comme étoiles — naître, brûler, disparaître</h3>
+      <p class="post-excerpt">Chaque phrase est une constellation. On trace des lignes entre des points de lumière et on invente des histoires pour traverser la nuit...</p>
+      <div class="post-footer">
+        <span>5 mars 2026</span>
+        <span class="minutes">6 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="post-number">02</div>
+      <p class="post-category">Fiction</p>
+      <h3 class="post-title">Lettre à une planète que je n'atteindrai jamais</h3>
+      <p class="post-excerpt">« Je t'écris depuis la Terre, là où les rêves doivent encore composer avec la gravité... »</p>
+      <div class="post-footer">
+        <span>28 fév. 2026</span>
+        <span class="minutes">10 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="post-number">03</div>
+      <p class="post-category">Réflexion</p>
+      <h3 class="post-title">Écrire sans filet — le vertige de la page blanche</h3>
+      <p class="post-excerpt">La page blanche n'est pas un vide. C'est un espace de possibilités absolues, un océan que l'on peut traverser à la nage ou en bateau...</p>
+      <div class="post-footer">
+        <span>20 fév. 2026</span>
+        <span class="minutes">5 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="post-number">04</div>
+      <p class="post-category">Poésie</p>
+      <h3 class="post-title">Bleu Neptune — recueil de fragments lumineux</h3>
+      <p class="post-excerpt">Cinq poèmes courts, nés d'une nuit d'observation et d'un silence qui ressemblait à de l'infini...</p>
+      <div class="post-footer">
+        <span>14 fév. 2026</span>
+        <span class="minutes">4 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="post-number">05</div>
+      <p class="post-category">Essai</p>
+      <h3 class="post-title">Le langage des planètes — ce que l'astronomie apprend à la littérature</h3>
+      <p class="post-excerpt">Les astronomes et les poètes ont en commun ce désir insatiable : nommer ce qui échappe à la prise, donner forme à l'invisible...</p>
+      <div class="post-footer">
+        <span>7 fév. 2026</span>
+        <span class="minutes">9 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="post-number">06</div>
+      <p class="post-category">Carnet</p>
+      <h3 class="post-title">Journal d'une lectrice — janvier sous les étoiles</h3>
+      <p class="post-excerpt">Ce que j'ai lu, ce qui m'a traversée, ce qui reste. Un mois de lectures annotées dans les marges de la nuit...</p>
+      <div class="post-footer">
+        <span>1 fév. 2026</span>
+        <span class="minutes">7 min</span>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- QUOTE INTERLUDE -->
+<section class="quote-section">
+  <span class="quote-mark">"</span>
+  <blockquote class="quote-text">
+    Les frontières de mon langage sont les frontières de mon monde — 
+    mais Neptune, elle, n'a pas de frontières.
+  </blockquote>
+  <p class="quote-author">— Neptunus des Mots</p>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories-section" id="univers">
+  <div class="section-label">Naviguer</div>
+  <h2 class="section-title">Les univers<br>du blog</h2>
+  <div class="categories-grid">
+    <div class="category-card" style="--c1: rgba(62,184,240,0.08)">
+      <span class="category-icon">✦</span>
+      <div class="category-name">Poésie</div>
+      <div class="category-count">14 articles</div>
+    </div>
+    <div class="category-card" style="--c1: rgba(168,62,240,0.06)">
+      <span class="category-icon">◈</span>
+      <div class="category-name">Fiction</div>
+      <div class="category-count">8 articles</div>
+    </div>
+    <div class="category-card" style="--c1: rgba(240,162,62,0.06)">
+      <span class="category-icon">⊷</span>
+      <div class="category-name">Essais</div>
+      <div class="category-count">11 articles</div>
+    </div>
+    <div class="category-card" style="--c1: rgba(62,240,168,0.06)">
+      <span class="category-icon">⌘</span>
+      <div class="category-name">Carnets</div>
+      <div class="category-count">6 articles</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+  <div class="newsletter-inner">
+    <div class="section-label" style="justify-content:center; margin-bottom:24px;">Rejoindre l'orbite</div>
+    <h2 class="newsletter-title">Ne manquez aucune<br>étoile filante</h2>
+    <p class="newsletter-sub">
+      Recevez les nouveaux articles directement dans votre boîte mail, 
+      accompagnés d'une pensée du moment et d'un fragment inédit.
+    </p>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="votre@email.com">
+      <button class="newsletter-btn">S'inscrire</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">NEPTUNUS DES MOTS</div>
+      <div class="footer-tagline">écrire sans limites</div>
+      <p class="footer-desc">
+        Un espace littéraire né d'une conviction : que Neptune, symbole de l'infini, 
+        est notre seule limite. Blog de poésie, d'essais et de fiction, 
+        pour tous ceux qui écrivent vers les étoiles.
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Explorer</div>
+      <ul class="footer-links">
+        <li><a href="#">Tous les articles</a></li>
+        <li><a href="#">Poésie</a></li>
+        <li><a href="#">Fiction</a></li>
+        <li><a href="#">Essais</a></li>
+        <li><a href="#">Carnets de lecture</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Le blog</div>
+      <ul class="footer-links">
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Ma démarche</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Newsletter</a></li>
+        <li><a href="#">Mentions légales</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Neptunus des Mots — Tous droits réservés</span>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">Substack</a>
+      <a href="#">Twitter / X</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .post-card, .category-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+      ring.style.transform = 'translate(-50%, -50%) scale(1.5)';
+      ring.style.borderColor = 'rgba(62,184,240,0.7)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.borderColor = 'rgba(62,184,240,0.4)';
+    });
+  });
+
+  // Generate stars
+  const starfield = document.getElementById('starfield');
+  for (let i = 0; i < 200; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const size = Math.random() * 2 + 0.5;
+    star.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: ${Math.random()*100}%;
+      width: ${size}px;
+      height: ${size}px;
+      --min-op: ${Math.random() * 0.2};
+      --max-op: ${Math.random() * 0.7 + 0.2};
+      --dur: ${Math.random() * 4 + 2}s;
+      --delay: ${Math.random() * 5}s;
+    `;
+    starfield.appendChild(star);
+  }
+
+  // Generate particles
+  const pContainer = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      --dur2: ${Math.random() * 20 + 15}s;
+      --delay2: ${Math.random() * 20}s;
+      --drift-x: ${(Math.random()-0.5)*100}px;
+    `;
+    pContainer.appendChild(p);
+  }
+
+  // Smooth reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.post-card, .category-card, .featured-grid > *').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
